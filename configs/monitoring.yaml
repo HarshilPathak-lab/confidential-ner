@@ -1,0 +1,138 @@
+# =============================================================================
+# Monitoring Configuration
+# =============================================================================
+
+# Evidently data drift monitoring
+evidently:
+  enabled: true
+  report_dir: "reports/monitoring"
+  dashboard_port: 8085
+  
+  # Data drift detection
+  data_drift:
+    enabled: true
+    preset: "data_drift"   # Evidently preset
+    columns:
+      - name: "token_length"
+        type: "numerical"
+        drift_method: "ks_stat"    # Kolmogorov-Smirnov
+        threshold: 0.15
+      - name: "entity_density"
+        type: "numerical"
+        drift_method: "ks_stat"
+        threshold: 0.15
+      - name: "entity_type_distribution"
+        type: "categorical"
+        drift_method: "chi_square"
+        threshold: 0.15
+      - name: "oov_token_rate"
+        type: "numerical"
+        drift_method: "ks_stat"
+        threshold: 0.20
+      - name: "locale"
+        type: "categorical"
+        drift_method: "chi_square"
+        threshold: 0.10
+  
+  # Data quality checks
+  data_quality:
+    enabled: true
+    preset: "data_quality"
+    metrics:
+      - "missing_values"
+      - "duplicates"
+      - "label_balance"
+      - "max_sequence_length"
+  
+  # Model performance estimation (when ground truth is absent)
+  model_performance:
+    enabled: true
+    preset: "regression_performance"  # Uses reference data if available
+
+# NannyML concept drift monitoring
+nannyml:
+  enabled: true
+  report_dir: "reports/monitoring/concept_drift"
+  
+  # Confidence-Based Performance Estimation (CBPE)
+  cbpe:
+    enabled: true
+    confidence_threshold: 0.5
+    metrics:
+      - "f1"
+      - "precision_macro"
+      - "recall_macro"
+    alert_on_drop: 0.05   # Alert if estimated F1 drops by 5%
+  
+  # Data reconstruction
+  data_reconstruction:
+    enabled: true
+    pca_components: 50
+    threshold: 0.20
+
+# Custom NER-specific monitors
+custom_ner:
+  enabled: true
+  
+  # Per-entity frequency drift
+  entity_frequency_drift:
+    enabled: true
+    window_size: 1000       # Number of recent predictions
+    alert_threshold: 0.20   # Relative change in frequency
+    exclude_rare: true      # Exclude entities with < 0.1% frequency
+    rare_threshold: 0.001
+  
+  # New entity detection
+  new_entity_detection:
+    enabled: true
+    description: "Detect entity types not seen during training"
+    low_confidence_threshold: 0.20
+  
+  # Entity type emergence
+  entity_emergence:
+    enabled: true
+    description: "Detect new entity values for known types (e.g., new Aadhaar format)"
+    embedding_distance_threshold: 0.80  # Cosine distance from known patterns
+  
+  # Confidence distribution
+  confidence_monitoring:
+    enabled: true
+    metrics:
+      - "mean_confidence"
+      - "median_confidence"
+      - "confidence_std"
+      - "low_confidence_rate"    # Proportion below 0.5
+    trend_window: 1000
+
+# Alerting
+alerts:
+  enabled: true
+  channels:
+    slack:
+      enabled: true
+      webhook_url_env: "SLACK_WEBHOOK_URL"
+    email:
+      enabled: true
+      recipients_env: "ALERT_EMAIL_RECIPIENTS"
+  cooldown_minutes: 60    # Minimum time between alerts
+  
+  alert_rules:
+    - name: "data_drift_high"
+      condition: "evidently.data_drift.score > 0.3"
+      severity: "critical"
+    - name: "concept_drift_detected"
+      condition: "nannyml.cbpe.f1_drop > 0.05"
+      severity: "warning"
+    - name: "entity_frequency_shift"
+      condition: "custom_ner.entity_frequency_drift.any_entity > 0.3"
+      severity: "warning"
+    - name: "new_entity_type"
+      condition: "custom_ner.new_entity_detection.any"
+      severity: "info"
+
+# Reporting schedule
+reporting:
+  generate_daily: true
+  generate_weekly: true
+  archive_reports: true
+  retention_days: 90

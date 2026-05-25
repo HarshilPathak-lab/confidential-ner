@@ -1,0 +1,78 @@
+# =============================================================================
+# Training Configuration
+# =============================================================================
+
+# Training hyperparameters
+training:
+  batch_size:
+    per_device: 16       # Batch size per GPU
+    eval: 32             # Evaluation batch size
+  gradient_accumulation_steps: 2   # Effective batch size = per_device * accum * num_gpus
+  num_epochs: 5
+  learning_rate: 2.0e-5
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  adam_epsilon: 1.0e-8
+  max_grad_norm: 1.0
+  label_smoothing: 0.05
+  dropout: 0.1
+
+# Learning rate schedule
+lr_scheduler:
+  type: "linear"        # linear warmup + linear decay
+  warmup_steps: 500     # Overrides warmup_ratio if set
+  num_cycles: 0.5       # For cosine schedule
+
+# Mixed precision training
+fp16:
+  enabled: true
+  opt_level: "O1"
+  loss_scale: "dynamic"
+
+# Gradient checkpointing (trade compute for memory)
+gradient_checkpointing: true
+
+# Logging and checkpointing
+logging:
+  log_every_n_steps: 10
+  eval_every_n_steps: 500
+  save_every_n_steps: 1000
+  save_total_limit: 3
+
+# Early stopping
+early_stopping:
+  enabled: true
+  patience: 3
+  metric: "eval_f1_micro"
+  mode: "max"
+  min_delta: 0.001
+
+# DDP / Multi-GPU
+distributed:
+  backend: "nccl"
+  find_unused_parameters: false
+  sync_batch_norm: true
+
+# Dataset
+dataset:
+  train_path: "data/synthetic/train"
+  val_path: "data/synthetic/val"
+  test_path: "data/synthetic/test"
+  num_workers: 4
+  prefetch_factor: 2
+  persistent_workers: true
+
+# Loss function
+loss:
+  type: "cross_entropy"
+  ignore_index: -100                     # Ignore padded tokens
+  class_weights: "balanced"             # Inverse frequency weighting
+  label_smoothing: 0.05
+
+# Optimizer
+optimizer:
+  type: "adamw"
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  weight_decay: 0.01
+  correct_bias: true

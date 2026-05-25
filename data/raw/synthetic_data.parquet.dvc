@@ -1,0 +1,5 @@
+outs:
+- md5: 2b6ae89a0b42519ca7759c451ef6f319
+  size: 12825
+  hash: md5
+  path: synthetic_data.parquet

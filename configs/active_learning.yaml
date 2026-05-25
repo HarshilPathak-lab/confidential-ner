@@ -1,0 +1,128 @@
+# =============================================================================
+# Active Learning Configuration
+# =============================================================================
+
+# Sampling strategy
+sampling:
+  strategy: "entropy"   # Options: entropy, margin_confidence, least_confidence, mc_dropout
+  budget_per_round: 1000   # Number of samples to annotate per round
+  pool_size: 10000       # Size of unlabeled pool to sample from
+  min_confidence: 0.30   # Only consider predictions below this threshold
+  
+  # Entropy sampling config
+  entropy:
+    method: "token_entropy"    # Average token-level entropy across sequence
+    top_k: null                 # Use budget_per_round as k
+    
+  # Margin confidence sampling
+  margin:
+    method: "top_two_margin"   # Difference between top 1 and top 2 probabilities
+    top_k: null
+    
+  # Least confidence sampling
+  least_confidence:
+    method: "max_probability"   # 1 - max probability
+    top_k: null
+    
+  # Monte Carlo Dropout
+  mc_dropout:
+    num_passes: 10
+    dropout_rate: 0.1
+    aggregation: "mean_entropy"
+
+# LabelStudio integration
+label_studio:
+  url: "http://labelstudio:8080"
+  api_key_env: "LABEL_STUDIO_API_KEY"   # Read from environment variable
+  project_name: "Confidential NER - Active Learning"
+  labeling_config:
+    - type: "Text"
+      name: "text"
+      value_type: "text"
+    - type: "Labels"
+      name: "ner_label"
+      to_name: ["text"]
+      labels:
+        - FIRST_NAME
+        - LAST_NAME
+        - FULL_NAME
+        - DATE_OF_BIRTH
+        - PLACE_OF_BIRTH
+        - AGE
+        - EMAIL
+        - PHONE_NUMBER
+        - STREET_ADDRESS
+        - CITY
+        - STATE
+        - ZIP_CODE
+        - COUNTRY
+        - SOCIAL_MEDIA_HANDLE
+        - SSN
+        - AADHAAR
+        - PAN
+        - VOTER_ID
+        - PASSPORT
+        - DRIVERS_LICENSE
+        - NATIONAL_ID
+        - TAX_ID
+        - ALIEN_REGISTRATION
+        - PROFESSIONAL_LICENSE
+        - SOCIAL_WELFARE_ID
+        - CREDIT_CARD
+        - DEBIT_CARD
+        - BANK_ACCOUNT
+        - CVV
+        - PIN_CODE
+        - INCOME
+        - CREDIT_SCORE
+        - INSURANCE_POLICY
+        - LOAN_RECORDS
+        - DISEASE
+        - MEDICATION
+        - MEDICAL_RECORD_ID
+        - HEALTH_INSURANCE_ID
+        - DATE_OF_ADMISSION
+        - DATE_OF_DISCHARGE
+        - TEST_RESULTS
+        - BLOOD_TYPE
+        - GENETIC_DATA
+        - VACCINATION_STATUS
+        - DISABILITY_INFO
+        - MENTAL_HEALTH
+        - MEDICAL_DEVICE_ID
+        - IP_ADDRESS
+        - MAC_ADDRESS
+        - IMEI
+        - SUBNET_MASK
+        - DEVICE_ID
+        - BROWSER_FINGERPRINT
+        - COOKIE_ID
+        - ADVERTISING_ID
+        - ICCID
+        - GENDER
+        - SEXUAL_ORIENTATION
+        - MARITAL_STATUS
+        - RACE_ETHNICITY
+        - RELIGION
+        - POLITICAL_OPINION
+        - CRIMINAL_RECORD
+        - VEHICLE_REGISTRATION
+        - LICENSE_PLATE
+        - VIN
+
+# Retraining
+retraining:
+  trigger: "on_completion"         # Also: manual, schedule
+  min_new_labels: 1000              # Minimum annotations before retraining
+  retrain_strategy: "fine_tune"     # fine_tune or full_train
+  fine_tune:
+    learning_rate: 1.0e-5
+    num_epochs: 2
+    freeze_embeddings: true
+    freeze_layers: 6                # Freeze first N layers
+
+# Pipeline schedule
+schedule:
+  sampling_frequency: "daily"       # How often to sample from production
+  retrain_frequency: "weekly"       # How often to retrain
+  max_rounds: 20                    # Maximum active learning rounds

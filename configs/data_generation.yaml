@@ -1,0 +1,126 @@
+# =============================================================================
+# Synthetic Data Generation Configuration
+# =============================================================================
+
+# Total number of training samples to generate
+volume: 5_000_000
+
+# Samples per shard (each shard is a Parquet file)
+shard_size: 10_000
+
+# Train / validation / test split ratios
+validation_split: 0.05
+test_split: 0.05
+
+# Random seed for reproducibility
+seed: 42
+
+# Locales for multi-jurisdiction coverage
+locales:
+  - code: en_US
+    weight: 0.40    # US: SSN, HIPAA, CCPA
+    providers:
+      - address
+      - credit_card
+      - phone_number
+      - ssn
+      - passport
+      - license_plate
+  - code: en_IN
+    weight: 0.25    # India: Aadhaar, PAN, Voter ID, DPDP
+    providers:
+      - address
+      - phone_number
+      - aadhaar
+      - pan
+      - voter_id
+  - code: en_GB
+    weight: 0.15    # UK: NHS, NI number, UK GDPR
+    providers:
+      - address
+      - phone_number
+      - passport
+      - tax_id
+  - code: en_AU
+    weight: 0.10    # Australia: TFN, Medicare
+    providers:
+      - address
+      - phone_number
+      - tax_file_number
+  - code: en_CA
+    weight: 0.10    # Canada: SIN, PIPEDA
+    providers:
+      - address
+      - phone_number
+      - sin
+
+# Generator mix (proportion of data from each generator type)
+generators:
+  faker:
+    weight: 0.40
+    description: "Raw Faker-generated entity values"
+  template:
+    weight: 0.40
+    description: "Contextual sentence templates with slot-filling"
+    template_files:
+      - "templates/simple.yaml"      # Single entity per sentence
+      - "templates/moderate.yaml"    # 2-3 entities per sentence
+      - "templates/complex.yaml"     # 4+ entities per sentence
+  document:
+    weight: 0.20
+    description: "Multi-sentence documents (emails, forms, records)"
+    document_types:
+      - email
+      - medical_record
+      - financial_statement
+      - registration_form
+      - insurance_claim
+      - employment_record
+      - api_log
+
+# Entity balancing strategy
+entity_balance:
+  strategy: "stratified"   # Ensure roughly equal samples across all 66 entities
+  min_samples_per_entity: 1000
+  oversample_minority: true
+
+# Augmentation parameters
+augmentation:
+  synonym_replacement:
+    enabled: true
+    probability: 0.30
+    wordnet_langs: ["eng"]
+  back_translation:
+    enabled: true
+    probability: 0.15
+    source_lang: "en"
+    target_langs: ["fr", "de", "es"]
+  entity_permutation:
+    enabled: true
+    probability: 0.10
+    swap_within_category: true
+  noise_injection:
+    enabled: true
+    probability: 0.05
+    noise_types:
+      - typo              # Simulate keyboard typos
+      - missing_space     # Concatenate adjacent tokens
+      - extra_space       # Split tokens with spaces
+  entity_swap:
+    enabled: true
+    probability: 0.10
+    description: "Swap entity values of the same type across sentences"
+
+# Output format
+output:
+  format: "parquet"       # Columnar storage for efficient I/O
+  compression: "snappy"
+  columns:
+    - doc_id              # Document-level identifier
+    - tokens              # List of token strings
+    - bio_labels          # List of BIO label strings
+    - entity_spans        # List of (start, end, entity_type) tuples
+    - entity_ids          # List of integer label IDs
+    - locale              # Source locale code
+    - generator_source    # Which generator produced this sample
+    - augmentation_applied  # List of augmentation techniques used

@@ -1,0 +1,92 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel>=0.40"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "confidential-ner"
+version = "0.1.0"
+description = "Named Entity Recognition pipeline for confidential data elements across global jurisdictions"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Confidential NER Team"},
+]
+
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Security",
+]
+
+dependencies = [
+    "torch>=2.0.0",
+    "transformers>=4.30.0",
+    "datasets>=2.10.0",
+    "tokenizers>=0.14.0",
+    "seqeval>=1.2.2",
+    "numpy>=1.24.0",
+    "pandas>=2.0.0",
+    "pyarrow>=12.0.0",
+    "scikit-learn>=1.3.0",
+    "regex>=2023.0.0",
+    "PyYAML>=6.0",
+    "Faker>=18.0.0",
+    "nlpaug>=1.1.0",
+    "tqdm>=4.65.0",
+    "python-dotenv>=1.0.0",
+    "typer>=0.9.0",
+    "requests>=2.31.0",
+    "kaleido!=0.2.1.post1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.1.0",
+    "mypy>=1.5.0",
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+]
+mlflow = ["mlflow>=2.6.0", "mlflow-skinny"]
+dvc = ["dvc>=3.0.0", "dvc[s3]"]
+prefect = ["prefect>=2.10.0", "prefect-dask>=0.2.0", "prefect-kubernetes>=0.3.0"]
+serving = ["fastapi>=0.100.0", "uvicorn[standard]>=0.23.0", "onnxruntime-gpu>=1.15.0", "optimum>=1.13.0", "optimum[onnxruntime]>=1.13.0", "onnx>=1.14.0", "pydantic>=2.0.0"]
+monitoring = ["evidently>=0.4.0", "nannyml>=0.10.0"]
+active-learning = ["label-studio-sdk>=1.0.0", "label-studio-tools>=0.0.2"]
+data-quality = ["great_expectations>=0.18.0"]
+all = [
+    "confidential-ner[dev,mlflow,dvc,prefect,serving,monitoring,active-learning,data-quality]",
+]
+
+[project.scripts]
+confidential-ner = "src.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.yaml", "*.yml", "*.json"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.10"
+strict = false
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

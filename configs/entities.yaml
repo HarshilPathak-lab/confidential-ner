@@ -1,0 +1,504 @@
+# =============================================================================
+# Entity Taxonomy Configuration
+# =============================================================================
+# 66 specific entity types across 8 categories
+# Flat labeling scheme: each entity is predicted independently (no hierarchy)
+# Label space: B-ENTITY / I-ENTITY for each type + O = 133 total labels
+
+entities:
+  # ───────────────────────────────────────────────────────────────────────────
+  # PERSONAL_IDENTITY (6 entities)
+  # ───────────────────────────────────────────────────────────────────────────
+  - name: FIRST_NAME
+    category: PERSONAL_IDENTITY
+    description: Given or first name of an individual
+    patterns:
+      en_US: "[A-Z][a-z]+"
+      en_IN: "[A-Z][a-z]+"
+      en_GB: "[A-Z][a-z]+"
+    faker_providers: ["first_name"]
+
+  - name: LAST_NAME
+    category: PERSONAL_IDENTITY
+    description: Family name or surname
+    patterns:
+      en_US: "[A-Z][a-z]+"
+      en_IN: "[A-Z][a-z]+"
+      en_GB: "[A-Z][a-z]+"
+    faker_providers: ["last_name"]
+
+  - name: FULL_NAME
+    category: PERSONAL_IDENTITY
+    description: Complete full name (first + middle + last)
+    patterns:
+      en_US: "[A-Z][a-z]+ [A-Z][a-z]+"
+      en_IN: "[A-Z][a-z]+ [A-Z][a-z]+"
+      en_GB: "[A-Z][a-z]+ [A-Z][a-z]+"
+    faker_providers: ["name"]
+
+  - name: DATE_OF_BIRTH
+    category: PERSONAL_IDENTITY
+    description: Full date of birth
+    patterns:
+      en_US: "\\d{2}/\\d{2}/\\d{4}"
+      en_IN: "\\d{2}/\\d{2}/\\d{4}"
+      en_GB: "\\d{2}/\\d{2}/\\d{4}"
+    faker_providers: ["date_of_birth"]
+
+  - name: PLACE_OF_BIRTH
+    category: PERSONAL_IDENTITY
+    description: City or country of birth
+    patterns:
+      en_US: "[A-Z][a-z]+"
+      en_IN: "[A-Z][a-z]+"
+      en_GB: "[A-Z][a-z]+"
+    faker_providers: ["city", "country"]
+
+  - name: AGE
+    category: PERSONAL_IDENTITY
+    description: Age or age range of an individual
+    patterns:
+      en_US: "\\d{1,3}"
+      en_IN: "\\d{1,3}"
+      en_GB: "\\d{1,3}"
+    faker_providers: ["random_int"]
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # CONTACT_INFO (8 entities)
+  # ───────────────────────────────────────────────────────────────────────────
+  - name: EMAIL
+    category: CONTACT_INFO
+    description: Email address
+    patterns:
+      en_US: "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"
+      en_IN: "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"
+      en_GB: "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"
+    faker_providers: ["email"]
+
+  - name: PHONE_NUMBER
+    category: CONTACT_INFO
+    description: Phone number (mobile, landline, or fax)
+    patterns:
+      en_US: "\\(?\\d{3}\\)?[-.\\s]?\\d{3}[-.\\s]?\\d{4}"
+      en_IN: "\\+?91[-.\\s]?\\d{5}[-.\\s]?\\d{5}"
+      en_GB: "\\+?44[-.\\s]?\\d{4}[-.\\s]?\\d{6}"
+    faker_providers: ["phone_number"]
+
+  - name: STREET_ADDRESS
+    category: CONTACT_INFO
+    description: Full street address including building number and street name
+    patterns:
+      en_US: "\\d+ [A-Za-z0-9 ]+"
+      en_IN: "\\d+ [A-Za-z0-9 ]+"
+      en_GB: "\\d+ [A-Za-z0-9 ]+"
+    faker_providers: ["street_address"]
+
+  - name: CITY
+    category: CONTACT_INFO
+    description: City name
+    patterns:
+      en_US: "[A-Z][a-z]+"
+      en_IN: "[A-Z][a-z]+"
+      en_GB: "[A-Z][a-z]+"
+    faker_providers: ["city"]
+
+  - name: STATE
+    category: CONTACT_INFO
+    description: State, province, or region
+    patterns:
+      en_US: "[A-Z]{2}"
+      en_IN: "[A-Z][a-z]+"
+      en_GB: "[A-Z][a-z]+"
+    faker_providers: ["state"]
+
+  - name: ZIP_CODE
+    category: CONTACT_INFO
+    description: Postal or ZIP code
+    patterns:
+      en_US: "\\d{5}(-\\d{4})?"
+      en_IN: "\\d{6}"
+      en_GB: "[A-Z]{1,2}\\d{1,2}[A-Z]? \\d[A-Z]{2}"
+    faker_providers: ["postcode"]
+
+  - name: COUNTRY
+    category: CONTACT_INFO
+    description: Country name
+    patterns:
+      en_US: "[A-Z][a-z]+"
+      en_IN: "[A-Z][a-z]+"
+      en_GB: "[A-Z][a-z]+"
+    faker_providers: ["country"]
+
+  - name: SOCIAL_MEDIA_HANDLE
+    category: CONTACT_INFO
+    description: Social media username or handle
+    patterns:
+      en_US: "@?[a-zA-Z0-9_]+"
+      en_IN: "@?[a-zA-Z0-9_]+"
+      en_GB: "@?[a-zA-Z0-9_]+"
+    faker_providers: ["user_name"]
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # GOVERNMENT_IDS (11 entities)
+  # ───────────────────────────────────────────────────────────────────────────
+  - name: SSN
+    category: GOVERNMENT_IDS
+    description: US Social Security Number
+    patterns:
+      en_US: "\\d{3}-\\d{2}-\\d{4}"
+    faker_providers: ["ssn"]
+
+  - name: AADHAAR
+    category: GOVERNMENT_IDS
+    description: Indian Aadhaar number (12 digits)
+    patterns:
+      en_IN: "\\d{4} \\d{4} \\d{4}"
+    faker_providers: ["aadhaar_number"]
+
+  - name: PAN
+    category: GOVERNMENT_IDS
+    description: Indian Permanent Account Number
+    patterns:
+      en_IN: "[A-Z]{5}\\d{4}[A-Z]"
+    faker_providers: ["pan_number"]
+
+  - name: VOTER_ID
+    category: GOVERNMENT_IDS
+    description: Voter identification number
+    patterns:
+      en_IN: "[A-Z]{3}\\d{7}"
+    faker_providers: ["voter_id"]
+
+  - name: PASSPORT
+    category: GOVERNMENT_IDS
+    description: Passport number
+    patterns:
+      en_US: "\\d{9}"
+      en_IN: "[A-Z]\\d{7}"
+      en_GB: "\\d{9}"
+    faker_providers: ["passport_number"]
+
+  - name: DRIVERS_LICENSE
+    category: GOVERNMENT_IDS
+    description: Driver's license number
+    patterns:
+      en_US: "[A-Z]\\d{7}"
+      en_IN: "[A-Z]{2}\\d{13}"
+      en_GB: "[A-Z]{5}\\d{6}[A-Z]{2}"
+    faker_providers: ["license_number"]
+
+  - name: NATIONAL_ID
+    category: GOVERNMENT_IDS
+    description: National ID card number (varies by country)
+    patterns:
+      en_US: "\\d{9}"
+      en_GB: "[A-Z]{2}\\d{6}[A-Z]"
+    faker_providers: ["national_id"]
+
+  - name: TAX_ID
+    category: GOVERNMENT_IDS
+    description: Tax identification number (TIN, TFN, NI number)
+    patterns:
+      en_US: "\\d{3}-\\d{2}-\\d{4}"
+      en_GB: "[A-Z]{2}\\d{6}[A-Z]"
+      en_AU: "\\d{9}"
+    faker_providers: ["tax_id"]
+
+  - name: ALIEN_REGISTRATION
+    category: GOVERNMENT_IDS
+    description: US Alien Registration Number / I-94
+    patterns:
+      en_US: "[A-Z]\\d{8}"
+    faker_providers: ["alien_registration"]
+
+  - name: PROFESSIONAL_LICENSE
+    category: GOVERNMENT_IDS
+    description: Professional license number (medical, legal, etc.)
+    patterns:
+      en_US: "[A-Z]{2}\\d{6}"
+    faker_providers: ["professional_license"]
+
+  - name: SOCIAL_WELFARE_ID
+    category: GOVERNMENT_IDS
+    description: Social welfare or benefit ID number
+    patterns:
+      en_US: "\\d{9}"
+      en_GB: "[A-Z]{2}\\d{6}[A-Z]"
+    faker_providers: ["welfare_id"]
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # FINANCIAL_INFO (9 entities)
+  # ───────────────────────────────────────────────────────────────────────────
+  - name: CREDIT_CARD
+    category: FINANCIAL_INFO
+    description: Credit card number (PAN)
+    patterns:
+      en_US: "\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}"
+    faker_providers: ["credit_card_number"]
+
+  - name: DEBIT_CARD
+    category: FINANCIAL_INFO
+    description: Debit card number
+    patterns:
+      en_US: "\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}"
+    faker_providers: ["debit_card_number"]
+
+  - name: BANK_ACCOUNT
+    category: FINANCIAL_INFO
+    description: Bank account number
+    patterns:
+      en_US: "\\d{8,17}"
+    faker_providers: ["bank_account_number"]
+
+  - name: CVV
+    category: FINANCIAL_INFO
+    description: Card verification value / security code
+    patterns:
+      en_US: "\\d{3,4}"
+    faker_providers: ["cvv"]
+
+  - name: PIN_CODE
+    category: FINANCIAL_INFO
+    description: Numeric personal identification number
+    patterns:
+      en_US: "\\d{4,6}"
+    faker_providers: ["pin_number"]
+
+  - name: INCOME
+    category: FINANCIAL_INFO
+    description: Salary or income amount
+    patterns:
+      en_US: "\\$?\\d{1,3}(,\\d{3})*(\\.\\d{2})?"
+    faker_providers: ["income"]
+
+  - name: CREDIT_SCORE
+    category: FINANCIAL_INFO
+    description: Credit rating or credit score
+    patterns:
+      en_US: "\\d{3}"
+    faker_providers: ["credit_score"]
+
+  - name: INSURANCE_POLICY
+    category: FINANCIAL_INFO
+    description: Insurance policy number
+    patterns:
+      en_US: "[A-Z]{2}\\d{8}"
+    faker_providers: ["insurance_policy"]
+
+  - name: LOAN_RECORDS
+    category: FINANCIAL_INFO
+    description: Loan or mortgage record details
+    patterns:
+      en_US: "[A-Z]{3}\\d{10}"
+    faker_providers: ["loan_number"]
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # MEDICAL_HEALTH (13 entities)
+  # ───────────────────────────────────────────────────────────────────────────
+  - name: DISEASE
+    category: MEDICAL_HEALTH
+    description: Diagnosis, disease name, or medical condition
+    faker_providers: ["disease"]
+
+  - name: MEDICATION
+    category: MEDICAL_HEALTH
+    description: Drug name, dosage, or prescription details
+    faker_providers: ["medication"]
+
+  - name: MEDICAL_RECORD_ID
+    category: MEDICAL_HEALTH
+    description: Medical record number (MRN)
+    patterns:
+      en_US: "[A-Z]{2}\\d{8}"
+    faker_providers: ["medical_record_number"]
+
+  - name: HEALTH_INSURANCE_ID
+    category: MEDICAL_HEALTH
+    description: Health insurance beneficiary or policy ID
+    patterns:
+      en_US: "[A-Z]{3}\\d{9}"
+    faker_providers: ["health_insurance_id"]
+
+  - name: DATE_OF_ADMISSION
+    category: MEDICAL_HEALTH
+    description: Hospital admission date
+    patterns:
+      en_US: "\\d{2}/\\d{2}/\\d{4}"
+    faker_providers: ["date_of_admission"]
+
+  - name: DATE_OF_DISCHARGE
+    category: MEDICAL_HEALTH
+    description: Hospital discharge date
+    patterns:
+      en_US: "\\d{2}/\\d{2}/\\d{4}"
+    faker_providers: ["date_of_discharge"]
+
+  - name: TEST_RESULTS
+    category: MEDICAL_HEALTH
+    description: Laboratory, pathology, or imaging test results
+    faker_providers: ["test_result"]
+
+  - name: BLOOD_TYPE
+    category: MEDICAL_HEALTH
+    description: Blood type (A, B, AB, O with Rh factor)
+    patterns:
+      en_US: "(A|B|AB|O)[+-]"
+    faker_providers: ["blood_type"]
+
+  - name: GENETIC_DATA
+    category: MEDICAL_HEALTH
+    description: Genetic data, DNA/RNA sequence information
+    faker_providers: ["genetic_data"]
+
+  - name: VACCINATION_STATUS
+    category: MEDICAL_HEALTH
+    description: Vaccination or immunization records
+    faker_providers: ["vaccination"]
+
+  - name: DISABILITY_INFO
+    category: MEDICAL_HEALTH
+    description: Disability details or accommodation information
+    faker_providers: ["disability"]
+
+  - name: MENTAL_HEALTH
+    category: MEDICAL_HEALTH
+    description: Mental health or psychological records
+    faker_providers: ["mental_health"]
+
+  - name: MEDICAL_DEVICE_ID
+    category: MEDICAL_HEALTH
+    description: Medical device serial number or identifier
+    patterns:
+      en_US: "[A-Z]{2}\\d{10}"
+    faker_providers: ["medical_device_id"]
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # DIGITAL_IDENTIFIERS (9 entities)
+  # ───────────────────────────────────────────────────────────────────────────
+  - name: IP_ADDRESS
+    category: DIGITAL_IDENTIFIERS
+    description: IPv4 or IPv6 address
+    patterns:
+      en_US: "\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}"
+    faker_providers: ["ipv4"]
+
+  - name: MAC_ADDRESS
+    category: DIGITAL_IDENTIFIERS
+    description: Media Access Control address
+    patterns:
+      en_US: "([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})"
+    faker_providers: ["mac_address"]
+
+  - name: IMEI
+    category: DIGITAL_IDENTIFIERS
+    description: International Mobile Equipment Identity
+    patterns:
+      en_US: "\\d{15}"
+    faker_providers: ["imei"]
+
+  - name: SUBNET_MASK
+    category: DIGITAL_IDENTIFIERS
+    description: Network subnet mask
+    patterns:
+      en_US: "\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}"
+    faker_providers: ["subnet_mask"]
+
+  - name: DEVICE_ID
+    category: DIGITAL_IDENTIFIERS
+    description: Device unique identifier or UDID
+    patterns:
+      en_US: "[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}"
+    faker_providers: ["device_id"]
+
+  - name: BROWSER_FINGERPRINT
+    category: DIGITAL_IDENTIFIERS
+    description: Browser or device fingerprint hash
+    faker_providers: ["browser_fingerprint"]
+
+  - name: COOKIE_ID
+    category: DIGITAL_IDENTIFIERS
+    description: HTTP cookie or tracking identifier
+    faker_providers: ["cookie_id"]
+
+  - name: ADVERTISING_ID
+    category: DIGITAL_IDENTIFIERS
+    description: Advertising identifier (IDFA, AAID, GAID)
+    patterns:
+      en_US: "[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}"
+    faker_providers: ["advertising_id"]
+
+  - name: ICCID
+    category: DIGITAL_IDENTIFIERS
+    description: SIM card identifier (Integrated Circuit Card ID)
+    patterns:
+      en_US: "\\d{19}"
+    faker_providers: ["iccid"]
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # DEMOGRAPHIC_SENSITIVE (7 entities)
+  # ───────────────────────────────────────────────────────────────────────────
+  - name: GENDER
+    category: DEMOGRAPHIC_SENSITIVE
+    description: Gender identity
+    faker_providers: ["gender"]
+
+  - name: SEXUAL_ORIENTATION
+    category: DEMOGRAPHIC_SENSITIVE
+    description: Sexual orientation
+    faker_providers: ["sexual_orientation"]
+
+  - name: MARITAL_STATUS
+    category: DEMOGRAPHIC_SENSITIVE
+    description: Marital status (married, single, divorced, widowed)
+    faker_providers: ["marital_status"]
+
+  - name: RACE_ETHNICITY
+    category: DEMOGRAPHIC_SENSITIVE
+    description: Racial or ethnic origin
+    faker_providers: ["race_ethnicity"]
+
+  - name: RELIGION
+    category: DEMOGRAPHIC_SENSITIVE
+    description: Religious beliefs or affiliation
+    faker_providers: ["religion"]
+
+  - name: POLITICAL_OPINION
+    category: DEMOGRAPHIC_SENSITIVE
+    description: Political opinions or party affiliation
+    faker_providers: ["political_opinion"]
+
+  - name: CRIMINAL_RECORD
+    category: DEMOGRAPHIC_SENSITIVE
+    description: Criminal history or background check results
+    faker_providers: ["criminal_record"]
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # VEHICLE_INFO (3 entities)
+  # ───────────────────────────────────────────────────────────────────────────
+  - name: VEHICLE_REGISTRATION
+    category: VEHICLE_INFO
+    description: Vehicle registration number
+    patterns:
+      en_US: "[A-Z]{2}[A-Z0-9]{5}"
+      en_IN: "[A-Z]{2}\\d{2}[A-Z]{2}\\d{4}"
+    faker_providers: ["vehicle_registration"]
+
+  - name: LICENSE_PLATE
+    category: VEHICLE_INFO
+    description: Vehicle license plate number
+    patterns:
+      en_US: "[A-Z]{3}\\d{4}"
+      en_IN: "[A-Z]{2}\\d{2}[A-Z]\\d{4}"
+    faker_providers: ["license_plate"]
+
+  - name: VIN
+    category: VEHICLE_INFO
+    description: Vehicle Identification Number
+    patterns:
+      en_US: "[A-HJ-NPR-Z0-9]{17}"
+    faker_providers: ["vin"]
+
+# Derived constants (computed at runtime)
+label_scheme: "BIO"  # IOB2 tagging scheme
+num_entities: 66
+num_labels: 133       # (B + I) * 66 + O

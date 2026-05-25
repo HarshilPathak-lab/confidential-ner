@@ -1,0 +1,130 @@
+# =============================================================================
+# Model Serving Configuration
+# =============================================================================
+
+# KServe InferenceService configuration
+kserve:
+  namespace: "ner-system"
+  
+  # InferenceService name
+  service_name: "confidential-ner-ensemble"
+  
+  # Transformer (pre-processing: tokenization)
+  transformer:
+    enabled: true
+    image: "ner-tokenizer:latest"
+    replicas:
+      min: 1
+      max: 5
+    resources:
+      requests:
+        cpu: "500m"
+        memory: "512Mi"
+      limits:
+        cpu: "1"
+        memory: "1Gi"
+    env:
+      - name: MODEL_ID
+        value: "ner-ensemble"
+      - name: MAX_SEQUENCE_LENGTH
+        value: "512"
+  
+  # Predictor (ONNX Runtime inference)
+  predictor:
+    enabled: true
+    image: "onnxruntime-server:latest"
+    replicas:
+      min: 2
+      max: 10
+    resources:
+      requests:
+        cpu: "1"
+        memory: "2Gi"
+      limits:
+        cpu: "2"
+        memory: "4Gi"
+    
+    # Auto-scaling
+    autoscaler:
+      enabled: true
+      target_concurrency: 5
+      scale_down_delay: "5m"
+      scale_up_delay: "30s"
+    
+    # Storage for model artifacts
+    model_storage:
+      type: "s3"                   # MinIO
+      endpoint_env: "MINIO_ENDPOINT"
+      access_key_env: "MINIO_ACCESS_KEY"
+      secret_key_env: "MINIO_SECRET_KEY"
+      bucket: "ner-models"
+      model_path: "ensemble/latest"
+  
+  # Canary deployment
+  canary:
+    enabled: true
+    default_traffic_split: 90      # 90% stable, 10% canary
+    steps:
+      - traffic_percent: 10
+        duration: "30m"
+      - traffic_percent: 50
+        duration: "1h"
+      - traffic_percent: 100
+        duration: "24h"
+    rollback_on:
+      - error_rate_increase: 0.05
+      - latency_increase_p50: 500ms
+      - latency_increase_p99: 2000ms
+
+# ONNX Runtime configuration
+onnx:
+  execution_providers:
+    - "CUDAExecutionProvider"    # GPU
+    - "CPUExecutionProvider"     # Fallback
+  
+  intra_op_num_threads: 4
+  inter_op_num_threads: 2
+  
+  # Optimization level
+  optimization_level: "all"      # Basic, Extended, All
+  
+  # Session options
+  session:
+    enable_mem_pattern: true
+    enable_cpu_mem_arena: true
+    graph_optimization_level: 99
+
+# Quantization
+quantization:
+  enabled: true
+  
+  dynamic_quantization:
+    enabled: true
+    weight_type: "QInt8"
+    activation_type: "QInt8"
+    op_types_to_quantize: ["MatMul", "Add", "Conv"]
+  
+  static_quantization:
+    enabled: false
+    calibration_dataset_size: 1000
+
+# HuggingFace pipeline (alternative / dev)
+huggingface_pipeline:
+  aggregation_strategy: "first"   # How to handle subword tokens
+  ignore_labels: ["O"]
+  device: -1                      # -1 for CPU, 0 for GPU
+
+# FastAPI dev server
+fastapi:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  max_request_size: 10_000_000    # 10MB
+  rate_limit: "100/minute"
+  
+  endpoints:
+    predict: "/predict"
+    predict_batch: "/predict/batch"
+    health: "/health"
+    metrics: "/metrics"
+    model_info: "/model/info"
